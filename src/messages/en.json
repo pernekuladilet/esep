@@ -249,6 +249,7 @@
     "taxes": "Taxes",
     "reminders": "Reminders",
     "assistant": "Assistant",
+    "reports": "Reports",
     "settings": "Settings",
     "signOut": "Sign out"
   },
@@ -501,5 +502,32 @@
     "title": "The site was updated",
     "description": "Reload the page to get the latest version.",
     "reloadButton": "Reload"
+  },
+  "reports": {
+    "title": "Reports",
+    "periodTypeOptions": {
+      "month": "Month",
+      "quarter": "Quarter",
+      "halfYear": "Half-year"
+    },
+    "quarterLabel": "Q{quarter} {year}",
+    "downloadPdf": "Download PDF",
+    "downloadExcel": "Download Excel",
+    "income": "Income",
+    "expense": "Expense",
+    "profit": "Profit",
+    "vsPrevious": "{percent}% vs the previous period",
+    "categoryTable": {
+      "category": "Category",
+      "amount": "Amount",
+      "share": "Share"
+    },
+    "noExpenses": "No expenses in this period.",
+    "previewEmpty": "No transactions in the selected period.",
+    "taxTitle": "Tax (simplified regime)",
+    "taxRateLabel": "Rate",
+    "taxDueLabel": "Tax due",
+    "disclaimer": "This is not professional financial or tax advice. Reference estimate only.",
+    "filenamePrefix": "esep-report"
   }
 }

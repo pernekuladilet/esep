@@ -14,6 +14,7 @@ export async function CabinetHeader({ businessName }: { businessName: string }) 
     { href: "/taxes", label: t("taxes") },
     { href: "/reminders", label: t("reminders") },
     { href: "/assistant", label: t("assistant") },
+    { href: "/reports", label: t("reports") },
     { href: "/settings", label: t("settings") },
   ];
 

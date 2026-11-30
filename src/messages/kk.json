@@ -249,6 +249,7 @@
     "taxes": "Салықтар",
     "reminders": "Еске салулар",
     "assistant": "Көмекші",
+    "reports": "Есептер",
     "settings": "Параметрлер",
     "signOut": "Шығу"
   },
@@ -501,5 +502,32 @@
     "title": "Сайт жаңартылды",
     "description": "Соңғы нұсқасын алу үшін бетті қайта жүктеңіз.",
     "reloadButton": "Қайта жүктеу"
+  },
+  "reports": {
+    "title": "Есептер",
+    "periodTypeOptions": {
+      "month": "Ай",
+      "quarter": "Тоқсан",
+      "halfYear": "Жартыжылдық"
+    },
+    "quarterLabel": "{year} ж. {quarter}-тоқсан",
+    "downloadPdf": "PDF жүктеу",
+    "downloadExcel": "Excel жүктеу",
+    "income": "Кіріс",
+    "expense": "Шығыс",
+    "profit": "Пайда",
+    "vsPrevious": "{percent}% өткен кезеңмен салыстырғанда",
+    "categoryTable": {
+      "category": "Санат",
+      "amount": "Сома",
+      "share": "Үлесі"
+    },
+    "noExpenses": "Осы кезеңде шығыстар жоқ.",
+    "previewEmpty": "Таңдалған кезеңде операциялар жоқ.",
+    "taxTitle": "Салық (жеңілдетілген режим)",
+    "taxRateLabel": "Мөлшерлеме",
+    "taxDueLabel": "Төленетін салық",
+    "disclaimer": "Бұл кәсіби қаржылық немесе салықтық кеңес емес. Есептеу анықтамалық сипатта.",
+    "filenamePrefix": "esep-report"
   }
 }

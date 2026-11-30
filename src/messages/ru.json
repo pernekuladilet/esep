@@ -249,6 +249,7 @@
     "taxes": "Налоги",
     "reminders": "Напоминания",
     "assistant": "Ассистент",
+    "reports": "Отчёты",
     "settings": "Настройки",
     "signOut": "Выйти"
   },
@@ -501,5 +502,32 @@
     "title": "Сайт обновился",
     "description": "Перезагрузите страницу, чтобы получить последнюю версию.",
     "reloadButton": "Перезагрузить"
+  },
+  "reports": {
+    "title": "Отчёты",
+    "periodTypeOptions": {
+      "month": "Месяц",
+      "quarter": "Квартал",
+      "halfYear": "Полугодие"
+    },
+    "quarterLabel": "{quarter}-й квартал {year}",
+    "downloadPdf": "Скачать PDF",
+    "downloadExcel": "Скачать Excel",
+    "income": "Доход",
+    "expense": "Расход",
+    "profit": "Прибыль",
+    "vsPrevious": "{percent}% к прошлому периоду",
+    "categoryTable": {
+      "category": "Категория",
+      "amount": "Сумма",
+      "share": "Доля"
+    },
+    "noExpenses": "Расходов за этот период нет.",
+    "previewEmpty": "Нет операций за выбранный период.",
+    "taxTitle": "Налог (упрощённая декларация)",
+    "taxRateLabel": "Ставка",
+    "taxDueLabel": "Налог к уплате",
+    "disclaimer": "Это не профессиональная финансовая или налоговая консультация. Расчёт справочный.",
+    "filenamePrefix": "esep-otchet"
   }
 }
