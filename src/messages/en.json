@@ -473,6 +473,7 @@
     "notConfigured": "The assistant isn't set up yet — contact an administrator.",
     "limitReached": "Daily message limit reached. Try again tomorrow or upgrade your plan.",
     "genericError": "Couldn't get a reply. Please try again.",
+    "timeoutError": "The reply is taking too long. Please try again in a minute.",
     "period": {
       "thisMonth": "This month",
       "lastMonth": "Last month",

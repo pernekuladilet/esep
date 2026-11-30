@@ -8,9 +8,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import { SUMMARY_PERIOD_OPTIONS, type SummaryPeriod } from "@/lib/assistant/constants";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
-type StatusBanner = { type: "limit_reached" | "not_configured" | "error"; limit?: number; used?: number } | null;
+type StatusBanner =
+  | { type: "limit_reached" | "not_configured" | "error" | "timeout"; limit?: number; used?: number }
+  | null;
 
 const SUGGESTION_KEYS = ["whyProfitDown", "topSpending", "taxToSetAside", "whereToSave"] as const;
+
+// If the server stalls (Vercel killed the function, a dropped connection,
+// Anthropic itself hanging) rather than erroring cleanly, the fetch/reader
+// promises just never resolve — the UI would show the loading skeleton
+// forever with nothing to catch. This watchdog re-arms on every sign of
+// progress (response headers, each streamed chunk) and only fires if
+// NOTHING happens for this long, so a normal multi-second reply streaming
+// in chunks is never cut short by it.
+const STALL_TIMEOUT_MS = 15_000;
 
 type Props = {
   locale: string;
@@ -42,6 +53,18 @@ export function Chat({ locale, initialUsed, limit }: Props) {
     const controller = new AbortController();
     abortRef.current = controller;
 
+    let stalled = false;
+    let stallTimer: ReturnType<typeof setTimeout> | null = null;
+    function armStallTimer() {
+      if (stallTimer) clearTimeout(stallTimer);
+      stallTimer = setTimeout(() => {
+        stalled = true;
+        controller.abort();
+      }, STALL_TIMEOUT_MS);
+    }
+
+    armStallTimer(); // covers "the request never even got a response"
+
     try {
       const response = await fetch("/api/assistant/chat", {
         method: "POST",
@@ -49,6 +72,7 @@ export function Chat({ locale, initialUsed, limit }: Props) {
         body: JSON.stringify({ messages: nextMessages, periodOption, locale }),
         signal: controller.signal,
       });
+      armStallTimer();
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -66,10 +90,13 @@ export function Chat({ locale, initialUsed, limit }: Props) {
       const reader = response.body?.getReader();
       if (!reader) return;
       const decoder = new TextDecoder();
+      let receivedAny = false;
 
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
+        armStallTimer();
+        receivedAny = true;
         const chunk = decoder.decode(value, { stream: true });
         setMessages((prev) => {
           const updated = [...prev];
@@ -79,11 +106,20 @@ export function Chat({ locale, initialUsed, limit }: Props) {
         });
       }
 
+      if (!receivedAny) {
+        // Stream closed cleanly but produced nothing — treat the same as a
+        // stall rather than silently leaving an empty assistant bubble.
+        setMessages(nextMessages);
+        setStatus({ type: "error" });
+        return;
+      }
+
       setUsed((prev) => prev + 1);
     } catch {
       setMessages(nextMessages);
-      setStatus({ type: "error" });
+      setStatus({ type: stalled ? "timeout" : "error" });
     } finally {
+      if (stallTimer) clearTimeout(stallTimer);
       setIsStreaming(false);
       abortRef.current = null;
     }
@@ -139,6 +175,7 @@ export function Chat({ locale, initialUsed, limit }: Props) {
             <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {status.type === "limit_reached" && t("limitReached")}
               {status.type === "not_configured" && t("notConfigured")}
+              {status.type === "timeout" && t("timeoutError")}
               {status.type === "error" && t("genericError")}
             </p>
           )}

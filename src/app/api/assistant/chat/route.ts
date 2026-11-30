@@ -8,6 +8,14 @@ import { isoLocal } from "@/lib/tax/calculate";
 import { SUMMARY_PERIOD_OPTIONS, type Plan, type SummaryPeriod } from "@/lib/assistant/constants";
 
 export const dynamic = "force-dynamic";
+// Vercel's default Serverless Function duration (10s on Hobby) is shorter
+// than a full streamed Claude reply can take — the function gets killed
+// mid-stream, which the browser sees as a connection that simply never
+// finishes (no clean error, just hangs). This raises the ceiling; the
+// client-side stall timeout below is what actually guarantees the user
+// sees an error instead of an infinite skeleton, regardless of why a
+// response stalls.
+export const maxDuration = 60;
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -99,7 +107,7 @@ export async function POST(request: Request) {
     summaryText,
   ].join("\n");
 
-  const client = new Anthropic({ apiKey });
+  const client = new Anthropic({ apiKey, timeout: 55_000 });
   const encoder = new TextEncoder();
 
   // Guards every controller call: if the client disconnects mid-reply,
@@ -128,18 +136,14 @@ export async function POST(request: Request) {
       });
 
       anthropicStream.on("error", (error) => {
-        if (process.env.NODE_ENV !== "production") {
-          console.error("[assistant] stream error:", error.message);
-        }
+        console.error("[assistant] stream error:", error.message);
       });
 
       anthropicStream
         .finalMessage()
         .then(() => incrementTodayUsage(supabase, business.id))
         .catch((error) => {
-          if (process.env.NODE_ENV !== "production") {
-            console.error("[assistant] finalMessage failed:", (error as Error).message);
-          }
+          console.error("[assistant] finalMessage failed:", (error as Error).message);
         })
         .finally(() => {
           if (closed) return;
