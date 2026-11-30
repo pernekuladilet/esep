@@ -8,7 +8,7 @@ import { SIMPLIFIED_RATE_OPTIONS, SIMPLIFIED_DEFAULT_RATE_PERCENT } from "@/lib/
 import { ensureTaxReminders } from "@/lib/reminders/tax-reminders";
 
 const BUSINESS_TYPES = ["ip", "too"] as const;
-const TAX_REGIMES = ["simplified", "patent", "retail_tax", "general"] as const;
+const TAX_REGIMES = ["simplified", "self_employed", "general"] as const;
 const LANGUAGES = ["ru", "kk", "en"] as const;
 
 function parseTaxRate(formData: FormData): number {

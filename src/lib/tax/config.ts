@@ -41,3 +41,14 @@ export const SELF_SOCIAL_PAYMENTS = {
   soPercent: null as number | null, // TODO: уточнить ставку СО ИП за себя
   vosmsPercent: null as number | null, // TODO: уточнить ставку ВОСМС ИП за себя
 };
+
+// Самозанятый (режим для физлиц без статуса ИП, Налоговый кодекс РК с 2026 года).
+// Заменил патент и розничный налог. Расчёт по этому режиму в коде пока не ведётся —
+// только справочные цифры на странице налогов. Источник: kgd.gov.kz — ПРОВЕРИТЬ ВРУЧНУЮ.
+
+/** Соцплатежи самозанятого — 4% от дохода, без вычета расходов. */
+export const SELF_EMPLOYED_RATE_PERCENT = 4;
+
+/** Лимит дохода самозанятого — 300 МРП В МЕСЯЦ (не в год, в отличие от упрощёнки). */
+export const SELF_EMPLOYED_MONTHLY_INCOME_LIMIT_MRP = 300;
+export const SELF_EMPLOYED_MONTHLY_INCOME_LIMIT_TIYN = MRP_TIYN * SELF_EMPLOYED_MONTHLY_INCOME_LIMIT_MRP;

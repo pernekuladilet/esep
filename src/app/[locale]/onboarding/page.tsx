@@ -83,8 +83,7 @@ export default async function OnboardingPage() {
                   —
                 </option>
                 <option value="simplified">{t("taxRegimeOptions.simplified")}</option>
-                <option value="patent">{t("taxRegimeOptions.patent")}</option>
-                <option value="retail_tax">{t("taxRegimeOptions.retail_tax")}</option>
+                <option value="self_employed">{t("taxRegimeOptions.self_employed")}</option>
                 <option value="general">{t("taxRegimeOptions.general")}</option>
               </select>
             </div>

@@ -56,7 +56,7 @@
       },
       {
         "title": "Tax calculator",
-        "description": "Automatic tax estimate for the simplified regime or patent."
+        "description": "Automatic tax estimate for the simplified tax regime."
       },
       {
         "title": "Reminders",
@@ -155,7 +155,7 @@
       },
       {
         "question": "Does Esep replace an accountant?",
-        "answer": "No, it's a simple tool for estimating profit and tax under the simplified regime or patent. For complex cases you'll still need an accountant."
+        "answer": "No, it's a simple tool for estimating profit and tax under the simplified tax regime. For complex cases you'll still need an accountant."
       },
       {
         "question": "What happens if I go over 50 transactions on Free?",
@@ -231,8 +231,7 @@
     "taxRegimeLabel": "Tax regime",
     "taxRegimeOptions": {
       "simplified": "Simplified return",
-      "patent": "Patent",
-      "retail_tax": "Retail tax",
+      "self_employed": "Self-employed",
       "general": "General regime"
     },
     "languageLabel": "Interface language",
@@ -412,6 +411,13 @@
   "taxes": {
     "title": "Taxes",
     "onlySimplified": "The calculator is only available for the simplified tax regime right now.",
+    "selfEmployed": {
+      "title": "Self-employed",
+      "rateLine": "Social payments — {rate}% of income, no expense deduction.",
+      "limitLine": "Income limit — 300 MRP per month ({amount}).",
+      "noEmployeesLine": "Hiring employees isn't allowed.",
+      "calculationNotReady": "A calculator for this regime isn't built yet — the figures above are for reference only."
+    },
     "disclaimer": "This is a reference estimate, not a substitute for an accountant.",
     "periodLabelH1": "H1 {year}",
     "periodLabelH2": "H2 {year}",

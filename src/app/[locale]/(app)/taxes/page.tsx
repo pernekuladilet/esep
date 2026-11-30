@@ -12,6 +12,7 @@ import {
   type Half,
 } from "@/lib/tax/calculate";
 import { formatTenge } from "@/lib/format";
+import { SELF_EMPLOYED_RATE_PERCENT, SELF_EMPLOYED_MONTHLY_INCOME_LIMIT_TIYN } from "@/lib/tax/config";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,6 +58,26 @@ export default async function TaxesPage({ searchParams }: Props) {
   const locale = await getLocale();
   const t = await getTranslations("taxes");
   const { supabase, business } = await requireBusiness();
+
+  if (business.tax_regime === "self_employed") {
+    return (
+      <main className="mx-auto flex max-w-2xl flex-1 flex-col gap-4 px-4 py-16 sm:px-6">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t("selfEmployed.title")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2 text-sm">
+            <p>{t("selfEmployed.rateLine", { rate: SELF_EMPLOYED_RATE_PERCENT })}</p>
+            <p>{t("selfEmployed.limitLine", { amount: formatTenge(SELF_EMPLOYED_MONTHLY_INCOME_LIMIT_TIYN) })}</p>
+            <p>{t("selfEmployed.noEmployeesLine")}</p>
+            <p className="text-muted-foreground">{t("selfEmployed.calculationNotReady")}</p>
+          </CardContent>
+        </Card>
+        <p className="text-center text-xs text-muted-foreground">{t("disclaimer")}</p>
+      </main>
+    );
+  }
 
   if (business.tax_regime !== "simplified") {
     return (

@@ -62,8 +62,7 @@ export function BusinessForm({ action, business, locale, hasError, saved }: Prop
             required
           >
             <option value="simplified">{tOnboarding("taxRegimeOptions.simplified")}</option>
-            <option value="patent">{tOnboarding("taxRegimeOptions.patent")}</option>
-            <option value="retail_tax">{tOnboarding("taxRegimeOptions.retail_tax")}</option>
+            <option value="self_employed">{tOnboarding("taxRegimeOptions.self_employed")}</option>
             <option value="general">{tOnboarding("taxRegimeOptions.general")}</option>
           </select>
         </div>
