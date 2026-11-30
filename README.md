@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Esep
 
-## Getting Started
+Esep (каз. «есеп» — счёт, учёт) — веб-сервис для ИП и малого бизнеса в Казахстане
+(магазины у дома, кофейни, салоны, продавцы на Kaspi). Владелец загружает выписки
+Kaspi / Halyk или вносит операции вручную, а сервис сам считает доходы, расходы,
+прибыль и налог, напоминает о сроках и отвечает на вопросы через ИИ-помощника.
 
-First, run the development server:
+Учебный проект IITU (курс ECO6008), но не макет: всё, что видит пользователь,
+работает с настоящими данными через Supabase.
+
+## Стек
+
+Next.js (App Router) + TypeScript, Supabase (Postgres/Auth/Storage), Tailwind +
+shadcn/ui, next-intl (ru/kk/en), Claude API для категоризации и чата-ассистента,
+`@react-pdf/renderer` для PDF-отчётов, Vitest для тестов. Подробности и правила
+разработки — в [`CLAUDE.md`](./CLAUDE.md).
+
+## Запуск локально
 
 ```bash
+npm install
+cp .env.example .env.local   # заполнить ключи Supabase/Anthropic/Resend
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Открыть [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Применить миграции базы данных:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx supabase db push
+```
 
-## Learn More
+Полезные команды: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
-To learn more about Next.js, take a look at the following resources:
+## Тарифы
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Оплата пока не подключена — тариф назначается вручную через `/admin` на основании
+заявки с кнопки «Улучшить тариф» (`/settings/plan`). Цены ориентировочные, уточняются
+по интервью с пользователями.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| | Free | Pro (~2 990 ₸/мес) | Business (~5 990 ₸/мес) |
+|---|---|---|---|
+| Операции вручную | до 50 в месяц | без лимита | без лимита |
+| Дашборд, налоги (просмотр) | ✓ | ✓ | ✓ |
+| Импорт выписок (Kaspi, Halyk, CSV, Excel) | — | ✓ | ✓ |
+| ИИ-категоризация операций | — | ✓ | ✓ |
+| PDF/Excel-отчёты | — | ✓ | ✓ |
+| Напоминания о сроках | — | ✓ | ✓ |
+| ИИ-ассистент | 5 сообщений/день | 50 сообщений/день | без лимита |
+| Несколько бизнесов на аккаунт | — | — | ✓ |
 
-## Deploy on Vercel
+## Деплой
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Vercel (приложение) + Supabase (база, free tier). Переменные окружения и их
+назначение описаны в [`.env.example`](./.env.example).
