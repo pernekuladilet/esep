@@ -5,6 +5,8 @@ import { redirect } from "@/i18n/navigation";
 import { requireBusiness } from "@/lib/business/current";
 import { tengeToTiyn } from "@/lib/format";
 import { TRANSACTION_TYPES, type TransactionType } from "@/lib/transactions/constants";
+import { getMonthlyOperationCount } from "@/lib/transactions/limits";
+import { getMonthlyTransactionLimit, isOverLimit } from "@/lib/plans";
 
 type TransactionInput = {
   date: string;
@@ -45,11 +47,18 @@ function parseInput(formData: FormData): TransactionInput | null {
 
 export async function createTransaction(formData: FormData) {
   const locale = await getLocale();
-  const { supabase, business } = await requireBusiness();
+  const { supabase, business, plan } = await requireBusiness();
 
   const input = parseInput(formData);
   if (!input) {
     redirect({ href: "/operations/new?error=1", locale });
+    return;
+  }
+
+  const monthlyLimit = getMonthlyTransactionLimit(plan);
+  const monthlyCount = await getMonthlyOperationCount(supabase, business.id);
+  if (isOverLimit(monthlyCount, monthlyLimit)) {
+    redirect({ href: "/operations/new?error=limit_reached", locale });
     return;
   }
 

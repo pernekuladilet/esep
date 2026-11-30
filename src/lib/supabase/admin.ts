@@ -1,9 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 
 /**
- * Service-role client for contexts with no user session (cron jobs) that
- * need to read/write across every business, bypassing RLS. Never import this
- * into anything reachable from a user request — only cron routes.
+ * Service-role client, bypasses RLS and GRANTs entirely. Only two legitimate
+ * call sites: cron routes (no user session exists at all) and the admin
+ * panel (src/lib/admin/*), which must call requireAdmin() first on every
+ * single entry point before touching this. Never import it anywhere else.
  */
 export function createAdminClient() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

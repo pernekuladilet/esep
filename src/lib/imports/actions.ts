@@ -1,6 +1,7 @@
 "use server";
 
 import { requireBusiness } from "@/lib/business/current";
+import { hasFeature } from "@/lib/plans";
 import { parseKaspiPdf } from "@/lib/parsers/kaspi-pdf";
 import { parseGenericCsv } from "@/lib/parsers/csv";
 import { parseGenericExcel } from "@/lib/parsers/excel";
@@ -47,7 +48,14 @@ async function parseFile(
 }
 
 export async function uploadAndParseStatement(formData: FormData): Promise<UploadResult> {
-  const { supabase, userId, business } = await requireBusiness();
+  const { supabase, userId, business, plan } = await requireBusiness();
+
+  // Defense in depth — the /operations/import page already hides the whole
+  // upload UI on Free, but this Server Action is directly callable on its
+  // own, so it must re-check rather than trust the page did.
+  if (!hasFeature(plan, "import")) {
+    return { ok: false, error: "plan_required" };
+  }
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {

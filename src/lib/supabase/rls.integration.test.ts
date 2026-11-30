@@ -131,3 +131,65 @@ describe.skipIf(!canRun)("RLS: transactions are isolated between users", () => {
     expect(visibleToB?.[0]?.business_id).toBe(businessBId);
   });
 });
+
+// Requires the 20261122150100_profiles_plan_lockdown.sql migration to be
+// applied — run `npx supabase db push` first, or this fails against an
+// unmigrated database (that failure is the point: it means the self-upgrade
+// hole is still open).
+describe.skipIf(!canRun)("RLS: profiles.plan is not self-updatable", () => {
+  let admin: ReturnType<typeof anonClient>;
+
+  const password = "Rls-test-password-123!";
+  const email = `rls-test-plan-${crypto.randomUUID()}@example.com`;
+  let userId = "";
+
+  beforeAll(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    admin = createClient<any>(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
+    const { data: user, error: userError } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+    if (userError || !user.user) throw userError ?? new Error("Failed to create user");
+    userId = user.user.id;
+  });
+
+  afterAll(async () => {
+    if (userId) await admin.auth.admin.deleteUser(userId);
+  });
+
+  it("silently fails (or errors) to update plan, and never persists the change", async () => {
+    const client = anonClient();
+    const { error: signInError } = await client.auth.signInWithPassword({ email, password });
+    expect(signInError).toBeNull();
+
+    // A column-privilege violation via PostgREST can come back as a quiet
+    // no-op (0 rows affected, no thrown error) rather than a thrown error —
+    // so the real assertion is the follow-up read, not just this call.
+    await client.from("profiles").update({ plan: "business" }).eq("id", userId);
+
+    const { data: profile, error: selectError } = await admin
+      .from("profiles")
+      .select("plan")
+      .eq("id", userId)
+      .single();
+    expect(selectError).toBeNull();
+    expect(profile?.plan).toBe("free");
+  });
+
+  it("can still update its own language (not locked down)", async () => {
+    const client = anonClient();
+    const { error: signInError } = await client.auth.signInWithPassword({ email, password });
+    expect(signInError).toBeNull();
+
+    const { error: updateError } = await client.from("profiles").update({ language: "kk" }).eq("id", userId);
+    expect(updateError).toBeNull();
+
+    const { data: profile } = await admin.from("profiles").select("language").eq("id", userId).single();
+    expect(profile?.language).toBe("kk");
+  });
+});

@@ -23,6 +23,7 @@ const ERROR_KEYS = [
   "parse_failed",
   "no_rows_found",
   "import_record_failed",
+  "plan_required",
 ];
 
 export function ImportFlow() {

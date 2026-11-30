@@ -311,7 +311,9 @@
       "counterpartyLabel": "Counterparty",
       "counterpartyPlaceholder": "Optional",
       "submit": "Save",
-      "error": "Check the form fields and try again."
+      "error": "Check the form fields and try again.",
+      "limitReached": "You've reached the 50-operation monthly limit on the Free plan.",
+      "limitReachedCta": "Upgrade plan"
     }
   },
   "settings": {
@@ -321,6 +323,15 @@
     "saved": "Changes saved.",
     "submit": "Save",
     "taxRateLabel": "Simplified declaration rate",
+    "planCard": {
+      "title": "Plan",
+      "details": "Details",
+      "plans": {
+        "free": "Free",
+        "pro": "Pro",
+        "business": "Business"
+      }
+    },
     "demoData": {
       "title": "Demo data",
       "subtitle": "Sample transactions created by \"Fill with demo data\". They're tagged separately from real transactions.",
@@ -356,7 +367,8 @@
       "unsupported_file_type": "PDF, CSV, and Excel (.xlsx) are supported.",
       "parse_failed": "Couldn't process the file. Make sure it isn't corrupted and try again.",
       "no_rows_found": "Couldn't find any transactions in the file.",
-      "import_record_failed": "Couldn't create the import record. Please try again."
+      "import_record_failed": "Couldn't create the import record. Please try again.",
+      "plan_required": "Statement import is available on the Pro plan and above."
     },
     "previewTitle": "Review the transactions before importing",
     "selectAll": "Select all",
@@ -531,5 +543,77 @@
     "taxAccruedLabel": "Accrued for {period} to date",
     "disclaimer": "This is not professional financial or tax advice. Reference estimate only.",
     "filenamePrefix": "esep-report"
+  },
+  "plans": {
+    "title": "My plan",
+    "currentPlan": "Current plan",
+    "unlimited": "unlimited",
+    "upgradeCta": "Upgrade plan",
+    "usage": {
+      "operations": "Operations this month",
+      "assistant": "Assistant messages today"
+    },
+    "locked": {
+      "title": "Available on Pro",
+      "cta": "Upgrade plan",
+      "importDescription": "Importing Kaspi, Halyk, CSV, and Excel statements is available on the Pro plan and above.",
+      "reportsDescription": "PDF and Excel reports are available on the Pro plan and above."
+    },
+    "tiers": {
+      "operationsUnlimited": "Unlimited operations",
+      "operationsUpTo": "Up to {count} operations/month",
+      "assistantUnlimited": "Unlimited assistant",
+      "assistantUpTo": "Assistant: up to {count} messages/day",
+      "free": {
+        "name": "Free",
+        "extra": "Dashboard, taxes (view only)"
+      },
+      "pro": {
+        "name": "Pro",
+        "extra": "Statement import, AI categorization, PDF/Excel reports, reminders"
+      },
+      "business": {
+        "name": "Business",
+        "extra": "Everything in Pro, multiple businesses per account"
+      }
+    },
+    "requestForm": {
+      "nameLabel": "Name",
+      "contactLabel": "Contact",
+      "contactPlaceholder": "Phone or Telegram",
+      "planLabel": "Plan",
+      "submit": "Send request",
+      "success": "Request sent. We'll reach out to set up your plan.",
+      "error": "Check the form fields and try again."
+    }
+  },
+  "admin": {
+    "title": "Admin",
+    "saved": "Saved.",
+    "error": "Something went wrong. Please try again.",
+    "users": {
+      "title": "Users",
+      "email": "Email",
+      "business": "Business",
+      "plan": "Plan",
+      "changePlan": "Change plan",
+      "save": "Save"
+    },
+    "requests": {
+      "title": "Plan requests",
+      "name": "Name",
+      "contact": "Contact",
+      "business": "Business",
+      "requestedPlan": "Requested plan",
+      "status": "Status",
+      "save": "Save",
+      "none": "No requests yet.",
+      "statusOptions": {
+        "new": "New",
+        "contacted": "Contacted",
+        "done": "Done",
+        "dismissed": "Dismissed"
+      }
+    }
   }
 }

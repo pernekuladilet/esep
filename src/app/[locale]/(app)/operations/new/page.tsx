@@ -22,6 +22,7 @@ export default async function NewOperationPage({ searchParams }: Props) {
         categories={categories ?? []}
         action={createTransaction}
         hasError={Boolean(error)}
+        limitReached={error === "limit_reached"}
       />
     </main>
   );

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import ExcelJS from "exceljs";
 import { getPeriodRange } from "@/lib/reports/period";
 import { isoLocal } from "@/lib/tax/calculate";
+import { hasFeature } from "@/lib/plans";
 import { parsePeriodParams, requireBusinessForApi } from "@/lib/reports/shared";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,11 @@ export async function GET(request: Request) {
   if ("error" in auth) {
     return new Response("Unauthorized", { status: auth.error });
   }
-  const { supabase, business } = auth;
+  const { supabase, business, plan } = auth;
+
+  if (!hasFeature(plan, "reports")) {
+    return new Response("Plan required", { status: 403 });
+  }
 
   const { searchParams } = new URL(request.url);
   const locale = searchParams.get("locale") ?? "ru";

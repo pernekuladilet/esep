@@ -15,9 +15,11 @@ import { getPeriodLabel, monthsAgoIso, parsePeriodParams } from "@/lib/reports/s
 import type { PeriodChange } from "@/lib/reports/data";
 import { CATEGORY_COLORS } from "@/lib/category-colors";
 import { formatTenge } from "@/lib/format";
+import { hasFeature } from "@/lib/plans";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LockedFeature } from "@/components/plans/locked-feature";
 import { cn } from "cn";
 
 const PERIOD_TYPES: PeriodType[] = ["month", "quarter", "halfYear"];
@@ -35,7 +37,16 @@ export default async function ReportsPage({ searchParams }: Props) {
   const locale = await getLocale();
   const t = await getTranslations("reports");
   const tCategories = await getTranslations("categories");
-  const { supabase, business } = await requireBusiness();
+  const { supabase, business, plan } = await requireBusiness();
+
+  if (!hasFeature(plan, "reports")) {
+    const tPlans = await getTranslations("plans");
+    return (
+      <main className="mx-auto flex max-w-3xl flex-1 flex-col items-center px-4 py-10 sm:px-6">
+        <LockedFeature description={tPlans("locked.reportsDescription")} />
+      </main>
+    );
+  }
 
   const urlParams = new URLSearchParams();
   if (params.type) urlParams.set("type", params.type);

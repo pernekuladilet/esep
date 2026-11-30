@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
 import { isoLocal } from "@/lib/tax/calculate";
 import {
   getCurrentPeriod,
@@ -9,26 +8,7 @@ import {
   type PeriodType,
 } from "@/lib/reports/period";
 
-// Not requireBusiness() — see src/app/api/assistant/chat/route.ts for why
-// (it calls next-intl's redirect(), which doesn't work from a Route
-// Handler the way it does from a page).
-export async function requireBusinessForApi() {
-  const supabase = await createClient();
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) return { error: 401 as const };
-
-  const { data: business } = await supabase
-    .from("businesses")
-    .select("id, name, tax_regime, tax_rate")
-    .eq("owner_id", userData.user.id)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (!business) return { error: 404 as const };
-
-  return { supabase, userId: userData.user.id, business };
-}
+export { requireBusinessForApi } from "@/lib/business/current";
 
 export function monthsAgoIso(months: number, from: Date = new Date()): string {
   return isoLocal(new Date(from.getFullYear(), from.getMonth() - months, 1));

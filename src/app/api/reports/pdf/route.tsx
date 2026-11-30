@@ -4,6 +4,7 @@ import { fetchSummaryRows } from "@/lib/assistant/summary";
 import { buildReportData } from "@/lib/reports/data";
 import { isoLocal } from "@/lib/tax/calculate";
 import { formatTenge } from "@/lib/format";
+import { hasFeature } from "@/lib/plans";
 import { ReportPdf, type ReportPdfLabels } from "@/lib/reports/pdf-document";
 import { getPeriodLabel, monthsAgoIso, parsePeriodParams, requireBusinessForApi } from "@/lib/reports/shared";
 
@@ -15,7 +16,11 @@ export async function GET(request: Request) {
   if ("error" in auth) {
     return new Response("Unauthorized", { status: auth.error });
   }
-  const { supabase, business } = auth;
+  const { supabase, business, plan } = auth;
+
+  if (!hasFeature(plan, "reports")) {
+    return new Response("Plan required", { status: 403 });
+  }
 
   const { searchParams } = new URL(request.url);
   const locale = searchParams.get("locale") ?? "ru";

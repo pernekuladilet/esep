@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-import { createClient } from "@/lib/supabase/server";
+import { requireBusinessForApi } from "@/lib/business/current";
 import { fetchSummaryRows, buildSummaryText } from "@/lib/assistant/summary";
-import { getDailyLimit, isOverLimit } from "@/lib/assistant/limits";
+import { getDailyLimit, isOverLimit } from "@/lib/plans";
 import { getTodayUsage, incrementTodayUsage } from "@/lib/assistant/usage";
 import { isoLocal } from "@/lib/tax/calculate";
-import { SUMMARY_PERIOD_OPTIONS, type Plan, type SummaryPeriod } from "@/lib/assistant/constants";
+import { SUMMARY_PERIOD_OPTIONS, type SummaryPeriod } from "@/lib/assistant/constants";
 
 export const dynamic = "force-dynamic";
 // Vercel's default Serverless Function duration (10s on Hobby) is shorter
@@ -37,33 +37,6 @@ const AMOUNT_FORMAT_EXAMPLES: Record<string, string> = {
 
 function monthsAgoIso(months: number, from = new Date()): string {
   return isoLocal(new Date(from.getFullYear(), from.getMonth() - months, 1));
-}
-
-// Not requireBusiness() on purpose — it calls next-intl's redirect(), which
-// doesn't translate into an HTTP redirect from inside a Route Handler the
-// way it does from a page. This returns a plain 401/404 instead.
-async function requireBusinessForApi() {
-  const supabase = await createClient();
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) return { error: 401 as const };
-
-  const { data: business } = await supabase
-    .from("businesses")
-    .select("id, tax_rate")
-    .eq("owner_id", userData.user.id)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (!business) return { error: 404 as const };
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("plan")
-    .eq("id", userData.user.id)
-    .maybeSingle();
-
-  return { supabase, userId: userData.user.id, business, plan: (profile?.plan ?? "free") as Plan };
 }
 
 export async function POST(request: Request) {

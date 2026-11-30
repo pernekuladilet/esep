@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,11 +31,13 @@ export function TransactionForm({
   action,
   initialValues,
   hasError,
+  limitReached,
 }: {
   categories: Category[];
   action: (formData: FormData) => void | Promise<void>;
   initialValues?: InitialValues;
   hasError?: boolean;
+  limitReached?: boolean;
 }) {
   const t = useTranslations("operations");
   const tCategories = useTranslations("categories");
@@ -58,10 +61,19 @@ export function TransactionForm({
       </CardHeader>
       <form action={action}>
         <CardContent className="flex flex-col gap-4">
-          {hasError && (
+          {limitReached ? (
             <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {t("form.error")}
+              {t("form.limitReached")}{" "}
+              <Link href="/settings/plan" className="font-medium underline underline-offset-2">
+                {t("form.limitReachedCta")}
+              </Link>
             </p>
+          ) : (
+            hasError && (
+              <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                {t("form.error")}
+              </p>
+            )
           )}
 
           <div className="flex flex-col gap-1.5">
