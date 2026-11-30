@@ -12,6 +12,7 @@ import {
   type PeriodType,
 } from "@/lib/reports/period";
 import { getPeriodLabel, monthsAgoIso, parsePeriodParams } from "@/lib/reports/shared";
+import type { PeriodChange } from "@/lib/reports/data";
 import { CATEGORY_COLORS } from "@/lib/category-colors";
 import { formatTenge } from "@/lib/format";
 import { Link } from "@/i18n/navigation";
@@ -51,11 +52,18 @@ export default async function ReportsPage({ searchParams }: Props) {
   const nextPeriod = getNextPeriod(period);
   const isAtCurrent = isCurrentOrFuture(period);
 
-  function changeLabel(percent: number | null) {
-    if (percent === null) return null;
-    const sign = percent > 0 ? "+" : "";
-    return t("vsPrevious", { percent: `${sign}${percent}` });
+  function changeLabel(change: PeriodChange) {
+    if (change.type === "percent") {
+      const sign = change.value > 0 ? "+" : "";
+      return t("vsPrevious", { percent: `${sign}${change.value}` });
+    }
+    const sign = change.value > 0 ? "+" : change.value < 0 ? "−" : "";
+    return t("vsPreviousAbsolute", { amount: `${sign}${formatTenge(Math.abs(change.value))}` });
   }
+
+  const halfYearLabel = data.tax
+    ? await getPeriodLabel({ type: "halfYear", year: data.tax.halfYear.year, index: data.tax.halfYear.half - 1 }, locale)
+    : "";
 
   const downloadParams = new URLSearchParams({ ...periodQuery(period), locale });
 
@@ -117,7 +125,7 @@ export default async function ReportsPage({ searchParams }: Props) {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold text-brand">{formatTenge(data.income.current)}</p>
-            <p className="text-xs text-muted-foreground">{changeLabel(data.income.changePercent)}</p>
+            <p className="text-xs text-muted-foreground">{changeLabel(data.income.change)}</p>
           </CardContent>
         </Card>
         <Card>
@@ -126,7 +134,7 @@ export default async function ReportsPage({ searchParams }: Props) {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold">{formatTenge(data.expense.current)}</p>
-            <p className="text-xs text-muted-foreground">{changeLabel(data.expense.changePercent)}</p>
+            <p className="text-xs text-muted-foreground">{changeLabel(data.expense.change)}</p>
           </CardContent>
         </Card>
         <Card>
@@ -135,7 +143,7 @@ export default async function ReportsPage({ searchParams }: Props) {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold">{formatTenge(data.profit.current)}</p>
-            <p className="text-xs text-muted-foreground">{changeLabel(data.profit.changePercent)}</p>
+            <p className="text-xs text-muted-foreground">{changeLabel(data.profit.change)}</p>
           </CardContent>
         </Card>
       </div>
@@ -187,7 +195,10 @@ export default async function ReportsPage({ searchParams }: Props) {
               {t("taxRateLabel")}: {data.tax.ratePercent}%
             </span>
             <span>
-              {t("taxDueLabel")}: {formatTenge(data.tax.taxDueTiyn)}
+              {t("taxForPeriodLabel")}: {formatTenge(data.tax.periodTaxDueTiyn)}
+            </span>
+            <span>
+              {t("taxAccruedLabel", { period: halfYearLabel })}: {formatTenge(data.tax.accruedTaxDueTiyn)}
             </span>
           </CardContent>
         </Card>

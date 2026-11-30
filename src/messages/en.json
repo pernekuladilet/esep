@@ -517,6 +517,7 @@
     "expense": "Expense",
     "profit": "Profit",
     "vsPrevious": "{percent}% vs the previous period",
+    "vsPreviousAbsolute": "{amount} vs the previous period",
     "categoryTable": {
       "category": "Category",
       "amount": "Amount",
@@ -526,7 +527,8 @@
     "previewEmpty": "No transactions in the selected period.",
     "taxTitle": "Tax (simplified regime)",
     "taxRateLabel": "Rate",
-    "taxDueLabel": "Tax due",
+    "taxForPeriodLabel": "Tax for the selected period",
+    "taxAccruedLabel": "Accrued for {period} to date",
     "disclaimer": "This is not professional financial or tax advice. Reference estimate only.",
     "filenamePrefix": "esep-report"
   }

@@ -1,15 +1,17 @@
-// Brand-teal-led palette: revenue gets the primary brand teal, expense
-// categories are harmonious teal shades plus two restrained accents
-// (amber for taxes, slate neutrals) instead of a clashing rainbow.
+// Brand-teal-led, but each category gets a genuinely distinct hue rather
+// than shades of the same teal — four near-identical teals used to blend
+// together on a pie chart with thin slices (dashboard and PDF reports
+// share this palette, so fixing it here fixes both at once).
 // Lives outside any "use client" module so server components (e.g. the
-// dashboard page) can read it too, not just client-rendered charts.
+// dashboard page, the PDF report generator) can read it too, not just
+// client-rendered charts.
 export const CATEGORY_COLORS: Record<string, string> = {
   revenue: "#0f9b8e",
-  cogs: "#0d7d74",
-  rent: "#14b8a6",
-  salary: "#2dd4bf",
-  utilities: "#5eead4",
+  cogs: "#2563eb",
+  rent: "#7c3aed",
+  salary: "#16a34a",
+  utilities: "#db2777",
   taxes: "#f59e0b",
-  advertising: "#94a3b8",
+  advertising: "#0891b2",
   other: "#64748b",
 };

@@ -4,9 +4,24 @@ import type { SummaryRow } from "@/lib/assistant/summary";
 
 export type CategoryBreakdownItem = { slug: string; amountTiyn: number; share: number };
 
+/**
+ * A percent is only meaningful when the previous value is nonzero AND the
+ * sign didn't flip — "-118%" when profit went from a small positive number
+ * to a small negative one is technically correct but reads as a mistake.
+ * In both of those cases this carries the plain ₸ difference instead.
+ */
+export type PeriodChange = { type: "percent"; value: number } | { type: "absolute"; value: number };
+
+export type ReportMetric = { current: number; previous: number; change: PeriodChange };
+
 export type ReportTaxInfo = {
   ratePercent: number;
-  taxDueTiyn: number;
+  /** rate × this report period's own income — "tax if this period stood alone". */
+  periodTaxDueTiyn: number;
+  /** Which half-year the accrued figure below covers. */
+  halfYear: { year: number; half: 1 | 2 };
+  /** rate × half-year-to-date income — the real, cumulative liability so far. */
+  accruedTaxDueTiyn: number;
   reportDeadline: { date: Date; daysLeft: number };
   payDeadline: { date: Date; daysLeft: number };
 };
@@ -15,9 +30,9 @@ export type ReportData = {
   period: PeriodKey;
   startIso: string;
   endIso: string;
-  income: { current: number; previous: number; changePercent: number | null };
-  expense: { current: number; previous: number; changePercent: number | null };
-  profit: { current: number; previous: number; changePercent: number | null };
+  income: ReportMetric;
+  expense: ReportMetric;
+  profit: ReportMetric;
   categories: CategoryBreakdownItem[];
   tax: ReportTaxInfo | null;
 };
@@ -26,9 +41,13 @@ function sumByType(rows: SummaryRow[], type: "income" | "expense"): number {
   return rows.filter((r) => r.type === type).reduce((acc, r) => acc + r.amountTiyn, 0);
 }
 
-function changePercent(current: number, previous: number): number | null {
-  if (previous === 0) return current === 0 ? 0 : null;
-  return Math.round(((current - previous) / previous) * 100);
+function computeChange(current: number, previous: number): PeriodChange {
+  if (previous === 0) {
+    return current === 0 ? { type: "percent", value: 0 } : { type: "absolute", value: current - previous };
+  }
+  const signFlipped = (previous > 0 && current < 0) || (previous < 0 && current > 0);
+  if (signFlipped) return { type: "absolute", value: current - previous };
+  return { type: "percent", value: Math.round(((current - previous) / previous) * 100) };
 }
 
 function rowsInRange(rows: SummaryRow[], startIso: string, endIso: string): SummaryRow[] {
@@ -88,7 +107,9 @@ export function buildReportData(
     const { reportDate, payDate } = getDeadlines(half.year, half.half);
     tax = {
       ratePercent: taxRatePercent,
-      taxDueTiyn: calculateTax(halfIncome, taxRatePercent),
+      periodTaxDueTiyn: calculateTax(income, taxRatePercent),
+      halfYear: half,
+      accruedTaxDueTiyn: calculateTax(halfIncome, taxRatePercent),
       reportDeadline: { date: reportDate, daysLeft: daysUntil(reportDate, today) },
       payDeadline: { date: payDate, daysLeft: daysUntil(payDate, today) },
     };
@@ -98,9 +119,9 @@ export function buildReportData(
     period,
     startIso,
     endIso,
-    income: { current: income, previous: previousIncome, changePercent: changePercent(income, previousIncome) },
-    expense: { current: expense, previous: previousExpense, changePercent: changePercent(expense, previousExpense) },
-    profit: { current: profit, previous: previousProfit, changePercent: changePercent(profit, previousProfit) },
+    income: { current: income, previous: previousIncome, change: computeChange(income, previousIncome) },
+    expense: { current: expense, previous: previousExpense, change: computeChange(expense, previousExpense) },
+    profit: { current: profit, previous: previousProfit, change: computeChange(profit, previousProfit) },
     categories,
     tax,
   };

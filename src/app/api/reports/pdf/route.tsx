@@ -3,6 +3,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { fetchSummaryRows } from "@/lib/assistant/summary";
 import { buildReportData } from "@/lib/reports/data";
 import { isoLocal } from "@/lib/tax/calculate";
+import { formatTenge } from "@/lib/format";
 import { ReportPdf, type ReportPdfLabels } from "@/lib/reports/pdf-document";
 import { getPeriodLabel, monthsAgoIso, parsePeriodParams, requireBusinessForApi } from "@/lib/reports/shared";
 
@@ -33,14 +34,21 @@ export async function GET(request: Request) {
     categoryNames[slug] = tCategories(slug as Parameters<typeof tCategories>[0]);
   }
 
+  const halfYearLabel = data.tax
+    ? await getPeriodLabel({ type: "halfYear", year: data.tax.halfYear.year, index: data.tax.halfYear.half - 1 }, locale)
+    : "";
+
   const labels: ReportPdfLabels = {
     income: t("income"),
     expense: t("expense"),
     profit: t("profit"),
-    vsPrevious: (percent) => {
-      if (percent === null) return null;
-      const sign = percent > 0 ? "+" : "";
-      return t("vsPrevious", { percent: `${sign}${percent}` });
+    changeLabel: (change) => {
+      if (change.type === "percent") {
+        const sign = change.value > 0 ? "+" : "";
+        return t("vsPrevious", { percent: `${sign}${change.value}` });
+      }
+      const sign = change.value > 0 ? "+" : change.value < 0 ? "−" : "";
+      return t("vsPreviousAbsolute", { amount: `${sign}${formatTenge(Math.abs(change.value))}` });
     },
     categoryColumnHeaders: {
       category: t("categoryTable.category"),
@@ -51,7 +59,8 @@ export async function GET(request: Request) {
     noExpenses: t("noExpenses"),
     taxTitle: t("taxTitle"),
     taxRateLabel: t("taxRateLabel"),
-    taxDueLabel: t("taxDueLabel"),
+    taxForPeriodLabel: t("taxForPeriodLabel"),
+    taxAccruedLabel: t("taxAccruedLabel", { period: halfYearLabel }),
     reportDeadlineLabel: data.tax
       ? `${tTaxes("reportDeadline")}: ${formatDate(data.tax.reportDeadline.date, locale)} (${daysLabel(data.tax.reportDeadline.daysLeft, tTaxes)})`
       : "",

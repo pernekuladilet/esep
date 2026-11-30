@@ -517,6 +517,7 @@
     "expense": "Расход",
     "profit": "Прибыль",
     "vsPrevious": "{percent}% к прошлому периоду",
+    "vsPreviousAbsolute": "{amount} к прошлому периоду",
     "categoryTable": {
       "category": "Категория",
       "amount": "Сумма",
@@ -526,7 +527,8 @@
     "previewEmpty": "Нет операций за выбранный период.",
     "taxTitle": "Налог (упрощённая декларация)",
     "taxRateLabel": "Ставка",
-    "taxDueLabel": "Налог к уплате",
+    "taxForPeriodLabel": "Налог за выбранный период",
+    "taxAccruedLabel": "Начислено за {period} на сегодня",
     "disclaimer": "Это не профессиональная финансовая или налоговая консультация. Расчёт справочный.",
     "filenamePrefix": "esep-otchet"
   }

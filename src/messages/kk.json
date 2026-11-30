@@ -517,6 +517,7 @@
     "expense": "Шығыс",
     "profit": "Пайда",
     "vsPrevious": "{percent}% өткен кезеңмен салыстырғанда",
+    "vsPreviousAbsolute": "{amount} өткен кезеңмен салыстырғанда",
     "categoryTable": {
       "category": "Санат",
       "amount": "Сома",
@@ -526,7 +527,8 @@
     "previewEmpty": "Таңдалған кезеңде операциялар жоқ.",
     "taxTitle": "Салық (жеңілдетілген режим)",
     "taxRateLabel": "Мөлшерлеме",
-    "taxDueLabel": "Төленетін салық",
+    "taxForPeriodLabel": "Таңдалған кезең үшін салық",
+    "taxAccruedLabel": "{period} үшін бүгінге дейін есептелді",
     "disclaimer": "Бұл кәсіби қаржылық немесе салықтық кеңес емес. Есептеу анықтамалық сипатта.",
     "filenamePrefix": "esep-report"
   }

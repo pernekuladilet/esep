@@ -138,13 +138,14 @@ export type ReportPdfLabels = {
   income: string;
   expense: string;
   profit: string;
-  vsPrevious: (percent: number | null) => string | null;
+  changeLabel: (change: ReportData["income"]["change"]) => string;
   categoryColumnHeaders: { category: string; amount: string; share: string };
   categoryNames: Record<string, string>;
   noExpenses: string;
   taxTitle: string;
   taxRateLabel: string;
-  taxDueLabel: string;
+  taxForPeriodLabel: string;
+  taxAccruedLabel: string;
   reportDeadlineLabel: string;
   payDeadlineLabel: string;
   disclaimer: string;
@@ -177,17 +178,17 @@ export function ReportPdf({
           <SummaryCard
             label={labels.income}
             value={formatTenge(data.income.current)}
-            changeLabel={labels.vsPrevious(data.income.changePercent)}
+            changeLabel={labels.changeLabel(data.income.change)}
           />
           <SummaryCard
             label={labels.expense}
             value={formatTenge(data.expense.current)}
-            changeLabel={labels.vsPrevious(data.expense.changePercent)}
+            changeLabel={labels.changeLabel(data.expense.change)}
           />
           <SummaryCard
             label={labels.profit}
             value={formatTenge(data.profit.current)}
-            changeLabel={labels.vsPrevious(data.profit.changePercent)}
+            changeLabel={labels.changeLabel(data.profit.change)}
           />
         </View>
 
@@ -235,7 +236,10 @@ export function ReportPdf({
               {labels.taxRateLabel}: {data.tax.ratePercent}%
             </Text>
             <Text style={styles.taxLine}>
-              {labels.taxDueLabel}: {formatTenge(data.tax.taxDueTiyn)}
+              {labels.taxForPeriodLabel}: {formatTenge(data.tax.periodTaxDueTiyn)}
+            </Text>
+            <Text style={styles.taxLine}>
+              {labels.taxAccruedLabel}: {formatTenge(data.tax.accruedTaxDueTiyn)}
             </Text>
             <Text style={styles.taxLine}>{labels.reportDeadlineLabel}</Text>
             <Text style={styles.taxLine}>{labels.payDeadlineLabel}</Text>
