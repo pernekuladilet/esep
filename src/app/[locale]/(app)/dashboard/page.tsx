@@ -3,8 +3,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireBusiness } from "@/lib/business/current";
 import { DemoTemplateForm } from "@/components/transactions/demo-template-form";
 import { ensureTaxReminders } from "@/lib/reminders/tax-reminders";
-import { daysUntil } from "@/lib/tax/calculate";
-import { formatTenge } from "@/lib/format";
+import { daysUntil, isoLocal } from "@/lib/tax/calculate";
+import { formatTenge, formatSharePercent } from "@/lib/format";
 import { CATEGORY_COLORS } from "@/lib/category-colors";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -31,9 +31,11 @@ function monthBounds(year: number, month: number) {
   return { start, end };
 }
 
-function iso(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
+// Local-date formatting, not toISOString() — that converts through UTC and
+// shifts the date back a day under a positive UTC offset (this environment
+// is Asia/Qyzylorda, UTC+5), which was pulling the wrong day's rows into
+// "this month". Same fix already applied in lib/tax/calculate.ts's isoLocal().
+const iso = isoLocal;
 
 function percentChange(current: number, previous: number): number | null {
   if (previous === 0) return current === 0 ? 0 : null;
@@ -63,7 +65,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     await ensureTaxReminders(supabase, business.id);
   }
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = isoLocal(new Date());
   const { data: upcomingReminders } = await supabase
     .from("reminders")
     .select("id, type, title, date")
@@ -354,7 +356,7 @@ export default async function DashboardPage({ searchParams }: Props) {
                       </span>
                       <span className="font-medium">
                         {formatTenge(item.amount)}{" "}
-                        <span className="text-muted-foreground">({share}%)</span>
+                        <span className="text-muted-foreground">({formatSharePercent(item.amount, currentExpense)})</span>
                       </span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">

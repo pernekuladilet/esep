@@ -7,6 +7,19 @@ export function formatTenge(tiyn: number): string {
   return `${tengeFormatter.format(Math.round(tiyn) / 100)} ₸`;
 }
 
+/**
+ * `amount`'s share of `total` as a rounded percent — but a nonzero amount
+ * that rounds down to 0% (e.g. 0.3%) shows "<1%" instead, so a real
+ * (if tiny) expense doesn't read as "0% of the total", which looks like
+ * a bug rather than a rounding artifact.
+ */
+export function formatSharePercent(amount: number, total: number): string {
+  if (total <= 0) return "0%";
+  const percent = Math.round((amount / total) * 100);
+  if (amount > 0 && percent === 0) return "<1%";
+  return `${percent}%`;
+}
+
 /** Parses a tenge amount typed by a user (e.g. "1500.50") into whole tiyn. */
 export function tengeToTiyn(input: string): number | null {
   const value = Number.parseFloat(input.replace(",", "."));

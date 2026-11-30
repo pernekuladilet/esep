@@ -15,6 +15,7 @@ import { DeleteButton } from "@/components/transactions/delete-button";
 import { deleteTransaction } from "@/lib/transactions/actions";
 import { DemoTemplateForm } from "@/components/transactions/demo-template-form";
 import { formatTenge } from "@/lib/format";
+import { isoLocal } from "@/lib/tax/calculate";
 import {
   TRANSACTION_SOURCES,
   TRANSACTION_TYPES,
@@ -39,8 +40,8 @@ function monthRange(offsetMonths = 0) {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth() + offsetMonths, 1);
   const end = new Date(now.getFullYear(), now.getMonth() + offsetMonths + 1, 0);
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
-  return { from: iso(start), to: iso(end) };
+  // isoLocal, not toISOString() — see dashboard/page.tsx's `iso` for why.
+  return { from: isoLocal(start), to: isoLocal(end) };
 }
 
 type SearchParams = {

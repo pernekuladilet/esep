@@ -166,35 +166,61 @@ function buildClothingRows(today: Date): DemoRow[] {
   const dayFactor = [1.5, 0.8, 0.8, 0.85, 0.9, 1.2, 1.5]; // mall traffic: quiet weekdays, much busier weekends
 
   for (const { year, month, lastDay } of recentMonths(today)) {
+    let monthRevenue = 0;
+
     for (let day = 1; day <= lastDay; day++) {
       const factor = dayFactor[new Date(year, month, day).getDay()];
       const base = randomBetween(60000, 110000);
       const jitter = 0.85 + Math.random() * 0.3;
+      const qrAmount = Math.round(base * factor * jitter);
       rows.push({
         date: isoDate(year, month, day),
         type: "income",
         slug: "revenue",
-        amountTiyn: Math.round(base * factor * jitter) * 100,
+        amountTiyn: qrAmount * 100,
         description: "Выручка Kaspi QR",
       });
+      monthRevenue += qrAmount;
 
       // Online marketplace orders don't come in every single day.
       if (Math.random() < 0.65) {
+        const marketplaceAmount = randomBetween(15000, 45000);
         rows.push({
           date: isoDate(year, month, day),
           type: "income",
           slug: "revenue",
-          amountTiyn: randomBetween(15000, 45000) * 100,
+          amountTiyn: marketplaceAmount * 100,
           description: "Выручка Kaspi Магазин",
         });
+        monthRevenue += marketplaceAmount;
       }
+    }
+
+    // Cost of goods sold is derived from the month's actual revenue
+    // (~52-58% of it, split unevenly across a few supplier restocks)
+    // rather than sampled independently — retail markup means it's the
+    // single biggest expense, and tying it to revenue keeps the resulting
+    // profit margin realistic (~15-25%) regardless of how a given month's
+    // random revenue came out, instead of drifting with it.
+    const cogsTarget = Math.round(monthRevenue * (0.55 + Math.random() * 0.05));
+    const restockCount = randomInt(3, 5);
+    const weights = Array.from({ length: restockCount }, () => 0.6 + Math.random());
+    const weightSum = weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < restockCount; i++) {
+      rows.push({
+        date: isoDate(year, month, randomInt(1, lastDay)),
+        type: "expense",
+        slug: "cogs",
+        amountTiyn: Math.round(cogsTarget * (weights[i] / weightSum)) * 100,
+        description: "Закуп товара у поставщика",
+      });
     }
 
     rows.push({
       date: isoDate(year, month, 1),
       type: "expense",
       slug: "rent",
-      amountTiyn: randomBetween(350000, 480000) * 100,
+      amountTiyn: randomBetween(380000, 520000) * 100,
       description: "Аренда точки в ТЦ",
     });
 
@@ -224,21 +250,10 @@ function buildClothingRows(today: Date): DemoRow[] {
           date: isoDate(year, month, payday),
           type: "expense",
           slug: "salary",
-          amountTiyn: randomBetween(60000, 78000) * 100,
+          amountTiyn: randomBetween(70000, 90000) * 100,
           description: "Зарплата продавцу",
         });
       }
-    }
-
-    // Inventory restocks — chunky, a few times a month, not weekly like a café's.
-    for (let i = 0; i < randomInt(2, 4); i++) {
-      rows.push({
-        date: isoDate(year, month, randomInt(1, lastDay)),
-        type: "expense",
-        slug: "cogs",
-        amountTiyn: randomBetween(180000, 450000) * 100,
-        description: "Закуп товара у поставщика",
-      });
     }
 
     for (let i = 0; i < randomInt(1, 2); i++) {
