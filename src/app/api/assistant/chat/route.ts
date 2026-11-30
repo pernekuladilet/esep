@@ -25,6 +25,16 @@ const LOCALE_NAMES: Record<string, string> = {
   en: "English",
 };
 
+// How to write tenge amounts back to the user, per the interface locale —
+// an explicit instruction (not derived from src/lib/format.ts's
+// formatTenge(), which always uses ru-RU grouping regardless of locale;
+// this is specifically about what the assistant writes in its own reply).
+const AMOUNT_FORMAT_EXAMPLES: Record<string, string> = {
+  ru: '"151 212 ₸" (space as the thousands separator, ₸ after the number)',
+  kk: '"151 212 ₸" (space as the thousands separator, ₸ after the number)',
+  en: '"₸151,212" (comma as the thousands separator, ₸ before the number)',
+};
+
 function monthsAgoIso(months: number, from = new Date()): string {
   return isoLocal(new Date(from.getFullYear(), from.getMonth() - months, 1));
 }
@@ -103,6 +113,9 @@ export async function POST(request: Request) {
     "that aren't in the summary; if something isn't covered by it, say so plainly.",
     `Answer in ${LOCALE_NAMES[locale] ?? "Russian"}, briefly, referencing concrete figures`,
     "from the summary. This is a reference estimate, not professional financial or tax advice.",
+    `Write every tenge amount in your reply as ${AMOUNT_FORMAT_EXAMPLES[locale] ?? AMOUNT_FORMAT_EXAMPLES.ru} —`,
+    "never as \"KZT\" or with a different grouping, even though the summary below uses a",
+    "plain internal format. You may use **bold** and \"- \" bullet lists for readability.",
     "",
     summaryText,
   ].join("\n");

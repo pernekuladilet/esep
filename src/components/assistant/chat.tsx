@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { MarkdownLite } from "@/components/assistant/markdown-lite";
 import { SUMMARY_PERIOD_OPTIONS, type SummaryPeriod } from "@/lib/assistant/constants";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -157,19 +158,30 @@ export function Chat({ locale, initialUsed, limit }: Props) {
           {messages.length === 0 && (
             <p className="text-sm text-muted-foreground">{t("emptyState")}</p>
           )}
-          {messages.map((message, index) => (
-            <div
-              key={index}
-              className={cn(
-                "max-w-[85%] rounded-xl px-3 py-2 text-sm whitespace-pre-wrap",
-                message.role === "user"
-                  ? "ml-auto bg-primary text-primary-foreground"
-                  : "bg-muted text-foreground",
-              )}
-            >
-              {message.content || (isStreaming && index === messages.length - 1 ? "…" : "")}
-            </div>
-          ))}
+          {messages.map((message, index) => {
+            const isLastStreaming = isStreaming && index === messages.length - 1;
+            return (
+              <div
+                key={index}
+                className={cn(
+                  "max-w-[85%] rounded-xl px-3 py-2 text-sm",
+                  message.role === "user"
+                    ? "ml-auto whitespace-pre-wrap bg-primary text-primary-foreground"
+                    : "bg-muted text-foreground",
+                )}
+              >
+                {message.role === "assistant" ? (
+                  message.content ? (
+                    <MarkdownLite text={message.content} />
+                  ) : (
+                    isLastStreaming && "…"
+                  )
+                ) : (
+                  message.content
+                )}
+              </div>
+            );
+          })}
 
           {status && (
             <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
