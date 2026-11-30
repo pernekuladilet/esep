@@ -3,11 +3,16 @@
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { requireBusiness } from "@/lib/business/current";
-import { buildDemoRows } from "@/lib/transactions/demo-data-builder";
+import { buildDemoRows, DEMO_TEMPLATES, type DemoTemplate } from "@/lib/transactions/demo-data-builder";
 
-export async function seedDemoData() {
+export async function seedDemoData(formData: FormData) {
   const locale = await getLocale();
   const { supabase, business } = await requireBusiness();
+
+  const requestedTemplate = String(formData.get("template") ?? "");
+  const template: DemoTemplate = DEMO_TEMPLATES.includes(requestedTemplate as DemoTemplate)
+    ? (requestedTemplate as DemoTemplate)
+    : "coffee";
 
   const { count } = await supabase
     .from("transactions")
@@ -26,7 +31,7 @@ export async function seedDemoData() {
 
   const categoryIdBySlug = new Map((categories ?? []).map((c) => [c.slug as string, c.id]));
 
-  const rows = buildDemoRows()
+  const rows = buildDemoRows(template)
     .map((row) => {
       const categoryId = categoryIdBySlug.get(row.slug);
       if (!categoryId) return null;

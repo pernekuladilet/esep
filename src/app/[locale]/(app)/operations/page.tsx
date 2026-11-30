@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/table";
 import { DeleteButton } from "@/components/transactions/delete-button";
 import { deleteTransaction } from "@/lib/transactions/actions";
-import { seedDemoData } from "@/lib/transactions/demo-data";
+import { DemoTemplateForm } from "@/components/transactions/demo-template-form";
 import { formatTenge } from "@/lib/format";
 import {
   TRANSACTION_SOURCES,
@@ -139,9 +139,7 @@ export default async function OperationsPage({
           <CardContent className="flex flex-col items-start gap-3 py-6">
             <p className="text-muted-foreground">{t("emptyTitle")}</p>
             <p className="text-sm text-muted-foreground">{t("demoDescription")}</p>
-            <form action={seedDemoData}>
-              <Button type="submit">{t("demoButton")}</Button>
-            </form>
+            <DemoTemplateForm buttonLabel={t("demoButton")} />
           </CardContent>
         </Card>
       ) : (

@@ -621,5 +621,13 @@
         "dismissed": "Dismissed"
       }
     }
+  },
+  "demoTemplates": {
+    "label": "Demo data template",
+    "options": {
+      "coffee": "Coffee shop",
+      "clothing": "Clothing and shoe store",
+      "beauty": "Beauty salon"
+    }
   }
 }

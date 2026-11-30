@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireBusiness } from "@/lib/business/current";
-import { seedDemoData } from "@/lib/transactions/demo-data";
+import { DemoTemplateForm } from "@/components/transactions/demo-template-form";
 import { ensureTaxReminders } from "@/lib/reminders/tax-reminders";
 import { daysUntil } from "@/lib/tax/calculate";
 import { formatTenge } from "@/lib/format";
@@ -125,9 +125,7 @@ export default async function DashboardPage({ searchParams }: Props) {
           <CardContent className="flex flex-col items-start gap-3 py-6">
             <p className="text-muted-foreground">{t("emptyTitle")}</p>
             <p className="text-sm text-muted-foreground">{t("emptyDescription")}</p>
-            <form action={seedDemoData}>
-              <Button type="submit">{t("demoButton")}</Button>
-            </form>
+            <DemoTemplateForm buttonLabel={t("demoButton")} />
           </CardContent>
         </Card>
         {remindersWidget}

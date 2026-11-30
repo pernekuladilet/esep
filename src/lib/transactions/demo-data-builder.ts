@@ -6,6 +6,9 @@ export type DemoRow = {
   description: string;
 };
 
+export const DEMO_TEMPLATES = ["coffee", "clothing", "beauty"] as const;
+export type DemoTemplate = (typeof DEMO_TEMPLATES)[number];
+
 function pad2(n: number) {
   return String(n).padStart(2, "0");
 }
@@ -26,50 +29,49 @@ function randomInt(min: number, max: number) {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-// Sun=0 .. Sat=6 (matches Date#getDay()). Quiet weekdays, busier Friday,
-// busiest on the weekend — a believable coffee-shop weekly rhythm.
-const DAY_OF_WEEK_FACTOR = [1.3, 0.85, 0.85, 0.9, 0.95, 1.15, 1.35];
+type MonthInfo = { year: number; month: number; lastDay: number; isCurrentMonth: boolean };
 
-/**
- * Realistic ~2-month transaction history for a coffee shop: daily revenue
- * that follows a day-of-week pattern, rent on the 1st, utilities and taxes
- * once a month, salary twice a month, stock restocking once or twice a
- * week, and the occasional ad/misc expense. A partial (ongoing) month only
- * gets entries up to `today`, never future-dated ones.
- */
-export function buildDemoRows(today: Date = new Date()): DemoRow[] {
-  const rows: DemoRow[] = [];
-
-  const months = [
+/** The last two calendar months up to `today` — a partial (ongoing) month only gets days up to `today`. */
+function recentMonths(today: Date): MonthInfo[] {
+  return [
     { year: today.getFullYear(), month: today.getMonth() - 1 },
     { year: today.getFullYear(), month: today.getMonth() },
   ].map(({ year, month }) => {
-    // Normalize month=-1 into December of the previous year, etc.
     const normalized = new Date(year, month, 1);
-    return { year: normalized.getFullYear(), month: normalized.getMonth() };
+    const y = normalized.getFullYear();
+    const m = normalized.getMonth();
+    const isCurrentMonth = y === today.getFullYear() && m === today.getMonth();
+    return { year: y, month: m, lastDay: isCurrentMonth ? today.getDate() : daysInMonth(y, m), isCurrentMonth };
   });
+}
 
-  for (const { year, month } of months) {
-    const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
-    const lastDay = isCurrentMonth ? today.getDate() : daysInMonth(year, month);
+// Sun=0 .. Sat=6 (matches Date#getDay()).
 
-    // Daily revenue — every day, varying with the day of the week.
+/**
+ * Realistic ~2-month transaction history for a coffee shop: daily revenue
+ * that follows a day-of-week pattern (quiet weekdays, busier Friday,
+ * busiest on the weekend), rent on the 1st, utilities and taxes once a
+ * month, salary twice a month, stock restocking once or twice a week, and
+ * the occasional ad/misc expense.
+ */
+function buildCoffeeRows(today: Date): DemoRow[] {
+  const rows: DemoRow[] = [];
+  const dayFactor = [1.3, 0.85, 0.85, 0.9, 0.95, 1.15, 1.35];
+
+  for (const { year, month, lastDay } of recentMonths(today)) {
     for (let day = 1; day <= lastDay; day++) {
-      const weekday = new Date(year, month, day).getDay();
-      const factor = DAY_OF_WEEK_FACTOR[weekday];
+      const factor = dayFactor[new Date(year, month, day).getDay()];
       const base = randomBetween(16000, 24000);
       const jitter = 0.9 + Math.random() * 0.2;
-      const amount = Math.round(base * factor * jitter);
       rows.push({
         date: isoDate(year, month, day),
         type: "income",
         slug: "revenue",
-        amountTiyn: amount * 100,
+        amountTiyn: Math.round(base * factor * jitter) * 100,
         description: "Выручка за день",
       });
     }
 
-    // Rent — 1st of the month.
     rows.push({
       date: isoDate(year, month, 1),
       type: "expense",
@@ -78,7 +80,6 @@ export function buildDemoRows(today: Date = new Date()): DemoRow[] {
       description: "Аренда помещения",
     });
 
-    // Utilities — once a month.
     if (lastDay >= 5) {
       rows.push({
         date: isoDate(year, month, 5),
@@ -89,7 +90,6 @@ export function buildDemoRows(today: Date = new Date()): DemoRow[] {
       });
     }
 
-    // Taxes — once a month.
     if (lastDay >= 10) {
       rows.push({
         date: isoDate(year, month, 10),
@@ -100,7 +100,6 @@ export function buildDemoRows(today: Date = new Date()): DemoRow[] {
       });
     }
 
-    // Salary — twice a month.
     for (const payday of [15, Math.min(28, daysInMonth(year, month))]) {
       if (payday <= lastDay) {
         rows.push({
@@ -113,7 +112,6 @@ export function buildDemoRows(today: Date = new Date()): DemoRow[] {
       }
     }
 
-    // Restocking — once or twice a week.
     for (let weekStart = 1; weekStart <= lastDay; weekStart += 7) {
       const weekEnd = Math.min(weekStart + 6, lastDay);
       const timesThisWeek = randomInt(1, 2);
@@ -132,7 +130,6 @@ export function buildDemoRows(today: Date = new Date()): DemoRow[] {
       }
     }
 
-    // Occasional advertising and misc expenses.
     for (let i = 0; i < randomInt(1, 2); i++) {
       rows.push({
         date: isoDate(year, month, randomInt(1, lastDay)),
@@ -154,4 +151,220 @@ export function buildDemoRows(today: Date = new Date()): DemoRow[] {
   }
 
   return rows;
+}
+
+/**
+ * Small shoe/clothing stall in an Almaty mall: two separate revenue
+ * streams (in-store Kaspi QR every day, Kaspi.kz Магазин online orders on
+ * most days but not all), a mall rent that runs well above a standalone
+ * storefront, chunky inventory restocks a few times a month rather than
+ * weekly, one salesperson, Instagram ads, and courier delivery for online
+ * orders.
+ */
+function buildClothingRows(today: Date): DemoRow[] {
+  const rows: DemoRow[] = [];
+  const dayFactor = [1.5, 0.8, 0.8, 0.85, 0.9, 1.2, 1.5]; // mall traffic: quiet weekdays, much busier weekends
+
+  for (const { year, month, lastDay } of recentMonths(today)) {
+    for (let day = 1; day <= lastDay; day++) {
+      const factor = dayFactor[new Date(year, month, day).getDay()];
+      const base = randomBetween(60000, 110000);
+      const jitter = 0.85 + Math.random() * 0.3;
+      rows.push({
+        date: isoDate(year, month, day),
+        type: "income",
+        slug: "revenue",
+        amountTiyn: Math.round(base * factor * jitter) * 100,
+        description: "Выручка Kaspi QR",
+      });
+
+      // Online marketplace orders don't come in every single day.
+      if (Math.random() < 0.65) {
+        rows.push({
+          date: isoDate(year, month, day),
+          type: "income",
+          slug: "revenue",
+          amountTiyn: randomBetween(15000, 45000) * 100,
+          description: "Выручка Kaspi Магазин",
+        });
+      }
+    }
+
+    rows.push({
+      date: isoDate(year, month, 1),
+      type: "expense",
+      slug: "rent",
+      amountTiyn: randomBetween(350000, 480000) * 100,
+      description: "Аренда точки в ТЦ",
+    });
+
+    if (lastDay >= 7) {
+      rows.push({
+        date: isoDate(year, month, 7),
+        type: "expense",
+        slug: "utilities",
+        amountTiyn: randomBetween(12000, 20000) * 100,
+        description: "Эксплуатационные расходы ТЦ",
+      });
+    }
+
+    if (lastDay >= 10) {
+      rows.push({
+        date: isoDate(year, month, 10),
+        type: "expense",
+        slug: "taxes",
+        amountTiyn: randomBetween(28000, 42000) * 100,
+        description: "Налоговый платёж",
+      });
+    }
+
+    for (const payday of [15, Math.min(28, daysInMonth(year, month))]) {
+      if (payday <= lastDay) {
+        rows.push({
+          date: isoDate(year, month, payday),
+          type: "expense",
+          slug: "salary",
+          amountTiyn: randomBetween(60000, 78000) * 100,
+          description: "Зарплата продавцу",
+        });
+      }
+    }
+
+    // Inventory restocks — chunky, a few times a month, not weekly like a café's.
+    for (let i = 0; i < randomInt(2, 4); i++) {
+      rows.push({
+        date: isoDate(year, month, randomInt(1, lastDay)),
+        type: "expense",
+        slug: "cogs",
+        amountTiyn: randomBetween(180000, 450000) * 100,
+        description: "Закуп товара у поставщика",
+      });
+    }
+
+    for (let i = 0; i < randomInt(1, 2); i++) {
+      rows.push({
+        date: isoDate(year, month, randomInt(1, lastDay)),
+        type: "expense",
+        slug: "advertising",
+        amountTiyn: randomBetween(10000, 25000) * 100,
+        description: "Реклама в Instagram",
+      });
+    }
+
+    for (let i = 0; i < randomInt(1, 3); i++) {
+      rows.push({
+        date: isoDate(year, month, randomInt(1, lastDay)),
+        type: "expense",
+        slug: "other",
+        amountTiyn: randomBetween(4000, 12000) * 100,
+        description: "Доставка заказа",
+      });
+    }
+  }
+
+  return rows;
+}
+
+/**
+ * Small beauty salon: daily service revenue with a Friday/weekend
+ * appointment peak, weekly consumables restocking, one or two masters paid
+ * twice a month, and the same rent/utilities/tax/ad rhythm as the other
+ * templates but at salon-sized amounts.
+ */
+function buildBeautyRows(today: Date): DemoRow[] {
+  const rows: DemoRow[] = [];
+  const dayFactor = [1.2, 0.8, 0.85, 0.9, 1.0, 1.3, 1.4];
+
+  for (const { year, month, lastDay } of recentMonths(today)) {
+    for (let day = 1; day <= lastDay; day++) {
+      const factor = dayFactor[new Date(year, month, day).getDay()];
+      const base = randomBetween(35000, 55000);
+      const jitter = 0.85 + Math.random() * 0.3;
+      rows.push({
+        date: isoDate(year, month, day),
+        type: "income",
+        slug: "revenue",
+        amountTiyn: Math.round(base * factor * jitter) * 100,
+        description: "Выручка за услуги",
+      });
+    }
+
+    rows.push({
+      date: isoDate(year, month, 1),
+      type: "expense",
+      slug: "rent",
+      amountTiyn: randomBetween(150000, 200000) * 100,
+      description: "Аренда помещения",
+    });
+
+    if (lastDay >= 5) {
+      rows.push({
+        date: isoDate(year, month, 5),
+        type: "expense",
+        slug: "utilities",
+        amountTiyn: randomBetween(18000, 25000) * 100,
+        description: "Коммунальные платежи",
+      });
+    }
+
+    if (lastDay >= 10) {
+      rows.push({
+        date: isoDate(year, month, 10),
+        type: "expense",
+        slug: "taxes",
+        amountTiyn: randomBetween(20000, 35000) * 100,
+        description: "Налоговый платёж",
+      });
+    }
+
+    for (const payday of [15, Math.min(28, daysInMonth(year, month))]) {
+      if (payday <= lastDay) {
+        rows.push({
+          date: isoDate(year, month, payday),
+          type: "expense",
+          slug: "salary",
+          amountTiyn: randomBetween(70000, 90000) * 100,
+          description: "Зарплата мастеров",
+        });
+      }
+    }
+
+    for (let weekStart = 1; weekStart <= lastDay; weekStart += 7) {
+      rows.push({
+        date: isoDate(year, month, randomInt(weekStart, Math.min(weekStart + 6, lastDay))),
+        type: "expense",
+        slug: "cogs",
+        amountTiyn: randomBetween(12000, 30000) * 100,
+        description: "Закуп расходных материалов",
+      });
+    }
+
+    for (let i = 0; i < randomInt(1, 2); i++) {
+      rows.push({
+        date: isoDate(year, month, randomInt(1, lastDay)),
+        type: "expense",
+        slug: "advertising",
+        amountTiyn: randomBetween(10000, 20000) * 100,
+        description: "Реклама в Instagram",
+      });
+    }
+
+    for (let i = 0; i < randomInt(0, 1); i++) {
+      rows.push({
+        date: isoDate(year, month, randomInt(1, lastDay)),
+        type: "expense",
+        slug: "other",
+        amountTiyn: randomBetween(3000, 15000) * 100,
+        description: "Прочие расходы",
+      });
+    }
+  }
+
+  return rows;
+}
+
+export function buildDemoRows(template: DemoTemplate, today: Date = new Date()): DemoRow[] {
+  if (template === "clothing") return buildClothingRows(today);
+  if (template === "beauty") return buildBeautyRows(today);
+  return buildCoffeeRows(today);
 }
