@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseKaspiRows } from "./kaspi-pdf";
+import { kaspiTextToRows, parseKaspiRows } from "./kaspi-pdf";
 
 const fixtureRows: string[][] = JSON.parse(
   readFileSync(join(__dirname, "../../../tests/fixtures/kaspi-statement-rows.json"), "utf8"),
@@ -75,5 +75,40 @@ describe("parseKaspiRows", () => {
   it("keeps duplicate same-day, same-amount rows from the same statement as separate entries", () => {
     const waterRows = rows.filter((r) => r.description === "Живая Вода");
     expect(waterRows).toHaveLength(2);
+  });
+});
+
+describe("Kaspi format variations", () => {
+  it("accepts 4-digit years, U+2212 minus, non-breaking spaces and extra columns", () => {
+    const rows = parseKaspiRows([
+      ["22.11.2026", "− 1 850,00 ₸", "Покупка", "SMALL"],
+      ["21.11.26", "+ 10 500,00 ₸", "Пополнение", "Асхат", "М."],
+      ["Дата", "Сумма", "Операция", "Детали"],
+    ]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ date: "2026-11-22", amountTiyn: 185000, type: "expense" });
+    expect(rows[1]).toMatchObject({ amountTiyn: 1050000, type: "income", description: "Асхат, М." });
+  });
+});
+
+describe("kaspiTextToRows", () => {
+  it("splits plain-text lines and joins wrapped details", () => {
+    const text = [
+      "Выписка по Kaspi Gold",
+      "Дата Сумма Операция Детали",
+      "22.11.26 - 1 850,00 ₸ Покупка SMALL",
+      "12.11.26 + 85,00 ₸ (+ 0,17 USD) Покупка ANTHROPIC* CLAUDE SUB",
+      "Курсовая разница",
+      "19.11.26 - 5 000,00 ₸ Перевод на свой счет Kaspi Депозит",
+      "-- 1 of 1 --",
+    ].join("\n");
+    expect(kaspiTextToRows(text)).toEqual([
+      ["22.11.26", "- 1 850,00 ₸", "Покупка", "SMALL"],
+      ["12.11.26", "+ 85,00 ₸ (+ 0,17 USD)", "Покупка", "ANTHROPIC* CLAUDE SUB\nКурсовая разница"],
+      ["19.11.26", "- 5 000,00 ₸", "Перевод на свой счет", "Kaspi Депозит"],
+    ]);
+    const parsed = parseKaspiRows(kaspiTextToRows(text));
+    expect(parsed[1]).toMatchObject({ amountTiyn: 8500, type: "income" });
+    expect(parsed[2].type).toBe("internal");
   });
 });
