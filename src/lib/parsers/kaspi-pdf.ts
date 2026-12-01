@@ -1,4 +1,4 @@
-import { PDFParse } from "pdf-parse";
+import { loadPdfParse } from "@/lib/parsers/pdf-runtime";
 import { type ParsedRow, isPersonalLooking } from "@/lib/parsers/types";
 
 // Kaspi renders "Перевод на свой счёт" / "Поступление со своего счёта" —
@@ -55,6 +55,7 @@ export function parseKaspiRows(rows: string[][]): ParsedRow[] {
 }
 
 export async function parseKaspiPdf(buffer: Buffer): Promise<ParsedRow[]> {
+  const PDFParse = await loadPdfParse();
   const parser = new PDFParse({ data: buffer });
   try {
     const result = await parser.getTable();

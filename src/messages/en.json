@@ -367,7 +367,8 @@
       "parse_failed": "Couldn't process the file. Make sure it isn't corrupted and try again.",
       "no_rows_found": "Couldn't find any transactions in the file.",
       "import_record_failed": "Couldn't create the import record. Please try again.",
-      "plan_required": "Statement import is available on the Pro plan and above."
+      "plan_required": "Statement import is available on the Pro plan and above.",
+      "pdf_parse_failed": "Couldn't read the PDF — try CSV/Excel instead."
     },
     "previewTitle": "Review the transactions before importing",
     "selectAll": "Select all",
@@ -519,7 +520,10 @@
   "errorBoundary": {
     "title": "The site was updated",
     "description": "Reload the page to get the latest version.",
-    "reloadButton": "Reload"
+    "reloadButton": "Reload",
+    "genericTitle": "Something went wrong",
+    "genericDescription": "An error occurred. Please try again.",
+    "retryButton": "Try again"
   },
   "reports": {
     "title": "Reports",

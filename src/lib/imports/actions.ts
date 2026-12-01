@@ -71,10 +71,10 @@ export async function uploadAndParseStatement(formData: FormData): Promise<Uploa
   try {
     parsed = await parseFile(file, kind);
   } catch (error) {
-    if (process.env.NODE_ENV !== "production") {
-      console.error("[imports] parseFile failed:", (error as Error).message, (error as Error).stack);
-    }
-    return { ok: false, error: "parse_failed" };
+    // Logged in production too (message only, no file contents) — a PDF
+    // that fails here is otherwise invisible in the Vercel logs.
+    console.error("[imports] parseFile failed:", kind, (error as Error)?.message);
+    return { ok: false, error: kind === "pdf" ? "pdf_parse_failed" : "parse_failed" };
   }
 
   if (parsed.rows.length === 0) {
