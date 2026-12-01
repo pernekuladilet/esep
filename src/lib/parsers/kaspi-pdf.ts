@@ -1,5 +1,6 @@
 import { loadPdfParse } from "@/lib/parsers/pdf-runtime";
 import { type ParsedRow, isPersonalLooking } from "@/lib/parsers/types";
+import { isKaspiBusinessRow, parseKaspiBusinessRows } from "@/lib/parsers/kaspi-business";
 
 // Kaspi renders "Перевод на свой счёт" / "Поступление со своего счёта" —
 // transfers between the user's own Kaspi accounts. Not income, not expense.
@@ -124,6 +125,7 @@ export async function parseKaspiPdf(buffer: Buffer): Promise<ParsedRow[]> {
   try {
     const result = await parser.getTable();
     const rows: string[][] = [];
+    const businessRows: string[][] = [];
     let tableCount = 0;
     const rowShapes = new Map<number, number>();
     for (const page of result.pages) {
@@ -131,8 +133,11 @@ export async function parseKaspiPdf(buffer: Buffer): Promise<ParsedRow[]> {
         tableCount++;
         for (const row of table) rowShapes.set(row.length, (rowShapes.get(row.length) ?? 0) + 1);
         rows.push(...table.filter(isTransactionRow));
+        businessRows.push(...table.filter(isKaspiBusinessRow));
       }
     }
+    // Kaspi Business (ИП account) statement: 9 columns with Дебет/Кредит.
+    if (businessRows.length > 0) return parseKaspiBusinessRows(businessRows);
     if (rows.length > 0) return parseKaspiRows(rows);
 
     // No ruled table found (or none with transaction rows) → plain text.
