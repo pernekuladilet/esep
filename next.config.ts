@@ -24,6 +24,18 @@ const nextConfig: NextConfig = {
   // bundling makes Next require them directly via Node's own resolver at
   // runtime instead, where pdfjs-dist finds its worker file correctly.
   serverExternalPackages: ["pdf-parse", "pdfjs-dist"],
+  // Belt and braces for Vercel: pdfjs-dist loads some files via runtime
+  // paths the tracer can't follow. The worker is also imported explicitly in
+  // src/lib/parsers/pdf-runtime.ts (that's what makes it traced), and
+  // DOMMatrix is polyfilled there, so the native @napi-rs/canvas is not
+  // needed at all for text/table extraction.
+  outputFileTracingIncludes: {
+    // Route glob matched against "/[locale]/operations/import".
+    "/*/operations/import": [
+      "./node_modules/pdfjs-dist/legacy/build/pdf.mjs",
+      "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

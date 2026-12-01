@@ -16,11 +16,13 @@ import {
 import { uploadAndParseStatement, confirmImport } from "@/lib/imports/actions";
 import { ImportPreview } from "@/components/imports/import-preview";
 import type { PreviewRow, CategorizationSummary } from "@/lib/imports/types";
+import { isStaleDeploymentError } from "@/lib/errors/stale-deployment";
 
 const ERROR_KEYS = [
   "no_file",
   "unsupported_file_type",
   "parse_failed",
+  "pdf_parse_failed",
   "no_rows_found",
   "import_record_failed",
   "plan_required",
@@ -52,7 +54,17 @@ export function ImportFlow() {
 
     setErrorKey(null);
     startTransition(async () => {
-      const result = await uploadAndParseStatement(formData);
+      let result: Awaited<ReturnType<typeof uploadAndParseStatement>>;
+      try {
+        result = await uploadAndParseStatement(formData);
+      } catch (error) {
+        // Outdated tab after a deploy → let the error boundary offer a
+        // reload. Anything else (server crash while reading the file) is a
+        // parsing problem: say so inline and suggest another format.
+        if (isStaleDeploymentError(error)) throw error;
+        setErrorKey(file.name.toLowerCase().endsWith(".pdf") ? "pdf_parse_failed" : "parse_failed");
+        return;
+      }
       if (!result.ok) {
         setErrorKey(ERROR_KEYS.includes(result.error) ? result.error : "import_record_failed");
         return;
