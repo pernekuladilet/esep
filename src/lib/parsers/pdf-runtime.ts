@@ -18,13 +18,37 @@ let loading: Promise<typeof PDFParseClass> | null = null;
  *    promise inside the parser (→ "couldn't read PDF") instead of crashing
  *    the whole Server Action module at load time.
  */
+// While loading, pdfjs tries to borrow DOMMatrix/ImageData/Path2D from the
+// native @napi-rs/canvas and logs a warning for each one it can't get. Those
+// are only used to *render* pages onto a canvas, which we never do (text and
+// tables only; DOMMatrix is polyfilled), so these exact lines are noise in
+// the Vercel logs. Only these known messages are dropped, only during import.
+const EXPECTED_CANVAS_WARNINGS = [
+  /^Warning: Cannot load "@napi-rs\/canvas" package/,
+  /^Warning: Cannot polyfill `(ImageData|Path2D|DOMMatrix)`/,
+];
+
+async function withoutCanvasWarnings<T>(load: () => Promise<T>): Promise<T> {
+  const original = console.warn;
+  console.warn = (...args: unknown[]) => {
+    const first = args[0];
+    if (typeof first === "string" && EXPECTED_CANVAS_WARNINGS.some((re) => re.test(first))) return;
+    original(...args);
+  };
+  try {
+    return await load();
+  } finally {
+    console.warn = original;
+  }
+}
+
 export function loadPdfParse(): Promise<typeof PDFParseClass> {
-  loading ??= (async () => {
+  loading ??= withoutCanvasWarnings(async () => {
     ensureDOMMatrix();
     await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
     const { PDFParse } = await import("pdf-parse");
     return PDFParse;
-  })().catch((error: unknown) => {
+  }).catch((error: unknown) => {
     loading = null; // allow a retry on the next request
     throw error;
   });

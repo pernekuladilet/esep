@@ -1,6 +1,8 @@
-"""Generates tests/fixtures/kaspi-statement.pdf — a synthetic, anonymized
-Kaspi-style statement (4-column ruled table: date | amount | operation |
-details). No real data. Re-run with: python3 tests/fixtures/make-kaspi-statement-pdf.py
+"""Generates synthetic, anonymized Kaspi-style statements (4 columns: date |
+amount | operation | details). No real data.
+- kaspi-statement.pdf: ruled table (cell borders) — read via table detection.
+- kaspi-statement-borderless.pdf: same rows, no borders, 4-digit years,
+  U+2212 minus — read via the plain-text fallback. Re-run with: python3 tests/fixtures/make-kaspi-statement-pdf.py
 Requires reportlab and the DejaVu Sans font (for Cyrillic and the ₸ sign)."""
 from pathlib import Path
 
@@ -21,19 +23,25 @@ ROWS = [
     ["18.11.26", "+ 42 300,00 ₸", "Пополнение", "Kaspi QR"],
 ]
 
-out = Path(__file__).with_name("kaspi-statement.pdf")
-doc = SimpleDocTemplate(str(out), pagesize=A4, title="Выписка (тестовая)")
-style = ParagraphStyle("t", fontName="DejaVu", fontSize=12)
-table = Table(ROWS, colWidths=[70, 110, 140, 160])
-table.setStyle(
-    TableStyle(
-        [
-            ("FONTNAME", (0, 0), (-1, -1), "DejaVu"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, "#888888"),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ]
-    )
-)
-doc.build([Paragraph("Выписка по Kaspi Gold (тестовые данные)", style), Spacer(1, 12), table])
-print(f"wrote {out}")
+def build(name, rows, grid):
+    out = Path(__file__).with_name(name)
+    doc = SimpleDocTemplate(str(out), pagesize=A4, title="Выписка (тестовая)")
+    style = ParagraphStyle("t", fontName="DejaVu", fontSize=12)
+    table = Table(rows, colWidths=[70, 110, 140, 160])
+    commands = [
+        ("FONTNAME", (0, 0), (-1, -1), "DejaVu"),
+        ("FONTSIZE", (0, 0), (-1, -1), 9),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    ]
+    if grid:
+        commands.append(("GRID", (0, 0), (-1, -1), 0.5, "#888888"))
+    table.setStyle(TableStyle(commands))
+    doc.build([Paragraph("Выписка по Kaspi Gold (тестовые данные)", style), Spacer(1, 12), table])
+    print(f"wrote {out}")
+
+
+build("kaspi-statement.pdf", ROWS, grid=True)
+BORDERLESS = [ROWS[0]] + [
+    [r[0][:6] + "20" + r[0][6:], r[1].replace("- ", "\u2212 "), r[2], r[3]] for r in ROWS[1:]
+]
+build("kaspi-statement-borderless.pdf", BORDERLESS, grid=False)
